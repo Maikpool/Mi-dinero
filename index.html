@@ -756,25 +756,55 @@ function exportBackup(){
   a.href=url;a.download='mi-dinero-respaldo.json';a.click();URL.revokeObjectURL(url);toast('Respaldo exportado');
 }
 $('settingsExportBtn').onclick=exportBackup;
+
 $('settingsImportBtn').onclick=()=>{
-  if(data.user||data.transactions.length){toast('Esta instalación ya contiene datos. Exporta un respaldo antes de cambiar nada.');return}
   $('backupImportFile').click();
 };
+
 $('backupImportFile').addEventListener('change',async e=>{
-  const file=e.target.files?.[0];if(!file)return;
+  const file=e.target.files?.[0];
+  if(!file)return;
+
   try{
     const parsed=JSON.parse(await file.text());
-    if(!parsed||typeof parsed!=='object'||!parsed.user||typeof parsed.user!=='object'||!Array.isArray(parsed.transactions))throw new Error('El archivo no parece ser un respaldo válido de Mi Dinero.');
-    if(!parsed.user.email||!parsed.user.passwordHash||!parsed.user.passwordSalt)throw new Error('El respaldo no contiene los datos de acceso necesarios.');
-    if(data.user||data.transactions.length)throw new Error('Esta instalación ya contiene datos. No se sobrescribió nada.');
-    const restored={user:parsed.user,transactions:parsed.transactions};
-    const valid=restored.transactions.every(t=>t&&typeof t==='object'&&Number.isFinite(Number(t.amount))&&Number(t.amount)>=0&&['income','expense'].includes(t.type));
-    if(!valid)throw new Error('El respaldo contiene movimientos con formato no válido. No se importó.');
-    data=restored;
-    if(!save()){data={user:null,transactions:[]};throw new Error('No hubo espacio para restaurar el respaldo.');}
-    renderAuthHeader();updateSimpleAuthState();switchAuth('login');$('emailInput').value=data.user.email||'';
+
+    if(!parsed||typeof parsed!=='object'||!parsed.user||typeof parsed.user!=='object'||!Array.isArray(parsed.transactions))
+      throw new Error('El archivo no parece ser un respaldo válido de Mi Dinero.');
+
+    if(!parsed.user.email||!parsed.user.passwordHash||!parsed.user.passwordSalt)
+      throw new Error('El respaldo no contiene los datos de acceso necesarios.');
+
+    const valid=parsed.transactions.every(t=>
+      t&&typeof t==='object'&&Number.isFinite(Number(t.amount))&&Number(t.amount)>=0&&['income','expense'].includes(t.type)
+    );
+
+    if(!valid)
+      throw new Error('El respaldo contiene movimientos con formato no válido. No se importó.');
+
+    if(data.user||data.transactions.length){
+      if(!confirm('Esta instalación ya contiene datos. Restaurar reemplazará la cuenta y los movimientos actuales por los del respaldo. ¿Deseas continuar?')){
+        throw new Error('Restauración cancelada. No se modificaron tus datos.');
+      }
+    }
+
+    const previousData=data;
+    data={user:parsed.user,transactions:parsed.transactions};
+
+    if(!save()){
+      data=previousData;
+      throw new Error('No hubo espacio para restaurar el respaldo.');
+    }
+
+    renderAuthHeader();
+    updateSimpleAuthState();
+    switchAuth('login');
+    $('emailInput').value=data.user.email||'';
     toast('Respaldo restaurado correctamente 💜');
-  }catch(err){toast(err.message||'No se pudo leer el respaldo.')}
+
+  }catch(err){
+    toast(err.message||'No se pudo leer el respaldo.');
+  }
+
   e.target.value='';
 });
 
