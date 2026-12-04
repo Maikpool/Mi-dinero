@@ -1,0 +1,844 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#11111a">
+<meta name="description" content="Organiza tus ingresos y gastos en tu espacio personal.">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mi Dinero">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<title>Mi Dinero 1.17 PWA</title>
+<style>
+:root{--bg:#090910;--bg2:#151521;--panel:rgba(255,255,255,.075);--panel2:rgba(255,255,255,.11);--line:rgba(255,255,255,.13);--text:#f7f6ff;--muted:#aaa8bb;--accent:#9b83ff;--accent2:#7158e8;--green:#45d6a0;--red:#ff718b;--shadow:0 18px 55px rgba(0,0,0,.25);color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,rgba(126,91,255,.2),transparent 35%),radial-gradient(ellipse at 95% 30%,rgba(50,180,220,.1),transparent 32%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh;-webkit-tap-highlight-color:transparent}
+body.light{--bg:#edf0f8;--bg2:#fff;--panel:rgba(255,255,255,.58);--panel2:rgba(255,255,255,.78);--line:rgba(255,255,255,.8);--text:#202033;--muted:#77778c;--shadow:0 18px 55px rgba(45,43,80,.12);color-scheme:light;background:radial-gradient(ellipse at 15% 0%,rgba(155,131,255,.2),transparent 35%),radial-gradient(ellipse at 95% 30%,rgba(50,180,220,.12),transparent 32%),var(--bg)}
+button,input,select{font:inherit}button{cursor:pointer}
+.app{width:min(100%,520px);min-height:100vh;margin:auto;position:relative;overflow:hidden;padding-bottom:34px}
+.glass{background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(24px) saturate(160%);-webkit-backdrop-filter:blur(24px) saturate(160%);box-shadow:var(--shadow)}
+.top{display:flex;align-items:center;justify-content:space-between;padding:20px 20px 14px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.5px}
+.logo{width:42px;height:42px;border-radius:15px;background:linear-gradient(145deg,var(--accent),var(--accent2));display:grid;place-items:center;color:white;box-shadow:0 8px 25px #795fe755}
+.logo svg{width:23px}
+.iconbtn{width:42px;height:42px;border-radius:15px;border:1px solid var(--line);background:var(--panel);color:var(--text);display:grid;place-items:center}
+.iconbtn svg{width:19px}
+.screen{padding:8px 20px 20px}
+h1,h2,h3,p{margin-top:0}h1{font-size:27px;letter-spacing:-1px;margin-bottom:7px}h2{font-size:18px;letter-spacing:-.4px;margin-bottom:12px}p{color:var(--muted)}
+.sub{font-size:13px;margin-bottom:22px}
+.auth-wrap{min-height:calc(100vh - 90px);display:flex;flex-direction:column;justify-content:space-between;padding-bottom:24px}
+.hero{text-align:center;padding:34px 20px 28px}
+.hero .logo{width:82px;height:82px;border-radius:28px;margin:0 auto 17px}
+.hero .logo svg{width:42px}
+.hero h1{font-size:32px;margin:0 0 8px}
+.auth-card{border-radius:30px 30px 0 0;padding:24px 21px 28px}
+.handle{width:42px;height:5px;border-radius:8px;background:var(--muted);opacity:.35;margin:0 auto 23px}
+.center{text-align:center}
+.segment{display:flex;background:var(--panel);padding:4px;border:1px solid var(--line);border-radius:16px;margin:18px 0}
+.segment button{flex:1;border:0;border-radius:12px;padding:11px;background:transparent;color:var(--muted);font-weight:600;font-size:13px}
+.segment button.active{background:var(--panel2);color:var(--text);box-shadow:0 3px 12px #0002}
+.field{display:block;margin:12px 0}
+.field span{display:block;font-size:12px;color:var(--muted);margin:0 0 7px 3px}
+.field input,.field select,.control{width:100%;border:1px solid var(--line);border-radius:15px;background:var(--panel2);padding:14px;color:var(--text);outline:none}
+.field input:focus,.field select:focus{border-color:var(--accent);box-shadow:0 0 0 3px #9b83ff25}
+.primary{border:0;border-radius:16px;padding:15px 17px;background:linear-gradient(120deg,var(--accent2),var(--accent));color:white;font-weight:700;width:100%;box-shadow:0 9px 24px #765ce844}
+.secondary{border:1px solid var(--line);border-radius:16px;padding:14px;background:var(--panel);color:var(--text);font-weight:600;width:100%}
+.note{font-size:11px;line-height:1.5;color:var(--muted);text-align:center;margin:14px 8px 0}
+.auth-error{display:none;border:1px solid rgba(255,113,139,.32);background:rgba(255,113,139,.10);color:var(--red);border-radius:13px;padding:11px 12px;font-size:12px;line-height:1.4;margin:10px 0}.auth-error.show{display:block}
+.lock-screen{position:fixed;inset:0;z-index:100;background:radial-gradient(ellipse at 15% 0%,rgba(126,91,255,.25),transparent 40%),var(--bg);display:flex;align-items:center;justify-content:center;padding:24px}.lock-card{width:min(100%,390px);border-radius:28px;padding:25px 21px;background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);box-shadow:var(--shadow);text-align:center}.lock-card .logo{margin:0 auto 18px}.lock-card input{width:100%;border:1px solid var(--line);border-radius:15px;background:var(--panel2);padding:14px;color:var(--text);outline:none;margin:12px 0}.lock-error{min-height:18px;color:var(--red);font-size:12px;margin:0 0 10px}
+.hidden{display:none!important}
+.balance{border-radius:27px;padding:22px;position:relative;overflow:hidden;background:linear-gradient(130deg,rgba(137,111,255,.38),rgba(74,65,133,.19) 55%,rgba(61,181,202,.16));}
+.balance:after{content:"";position:absolute;width:170px;height:170px;border-radius:50%;background:#c4b5fd20;filter:blur(30px);right:-60px;top:-70px}
+.balance small{color:var(--muted);font-size:12px}
+.amount{font-size:34px;font-weight:800;letter-spacing:-1.5px;margin:8px 0 18px;position:relative;z-index:1}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.stat{border-top:1px solid var(--line);padding-top:13px}
+.stat small{display:flex;align-items:center;gap:6px}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block}
+.stat strong{display:block;font-size:18px;margin-top:5px}
+.green{color:var(--green)}.red{color:var(--red)}
+.toolbar{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+.toolbar select{min-width:0}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 20px}
+.actions button{padding:15px 10px;border-radius:17px;border:1px solid var(--line);font-weight:700;background:var(--panel);color:var(--text)}
+.actions .add{background:linear-gradient(120deg,var(--accent2),var(--accent));color:white;border:0}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:23px 0 12px}
+.section-head h2{margin:0}
+.linkbtn{border:0;background:none;color:var(--accent);font-size:12px;font-weight:700}
+.transaction{display:flex;align-items:center;gap:12px;padding:13px;border-bottom:1px solid var(--line)}
+.transaction:last-child{border:0}
+.ticon{width:42px;height:42px;border-radius:14px;background:var(--panel2);display:grid;place-items:center;font-size:19px}
+.tmain{flex:1;min-width:0}.tmain strong{display:block;font-size:13px}.tmain small{font-size:11px;color:var(--muted)}
+.tvalue{font-size:13px;font-weight:700;white-space:nowrap}
+.empty{text-align:center;padding:30px 15px;color:var(--muted);font-size:13px}
+.panel{border-radius:22px;padding:16px}
+.bottomnav{position:sticky;bottom:10px;margin:18px 20px 0;padding:8px;display:grid;grid-template-columns:repeat(3,1fr);border-radius:20px}
+.bottomnav button{border:0;background:transparent;color:var(--muted);padding:8px 3px;font-size:10px;font-weight:600;display:grid;gap:5px;justify-items:center}
+.bottomnav button.active{color:var(--accent)}
+.bottomnav svg{width:19px;height:19px}
+.modal-back{position:fixed;inset:0;background:#0008;backdrop-filter:blur(7px);display:flex;align-items:flex-end;justify-content:center;z-index:10}
+.modal{width:min(100%,520px);border-radius:28px 28px 0 0;padding:22px 20px 30px;background:var(--bg2);border:1px solid var(--line);box-shadow:0 -15px 55px #0005;max-height:92vh;overflow:auto}
+.modalhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px}
+.modalhead h2{margin:0}
+.modalgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.modal-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+
+/* Confirmación Liquid Glass personalizada */
+.confirm-back{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(2,2,10,.62);backdrop-filter:blur(13px) saturate(140%);-webkit-backdrop-filter:blur(13px)}
+.confirm-card{width:min(100%,390px);border-radius:28px;padding:23px 21px 19px;background:linear-gradient(145deg,rgba(38,36,56,.88),rgba(15,15,25,.91));border:1px solid rgba(255,255,255,.19);box-shadow:0 25px 80px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.14);backdrop-filter:blur(30px) saturate(180%);-webkit-backdrop-filter:blur(30px) saturate(180%);animation:confirmIn .22s ease-out}
+body.light .confirm-card{background:linear-gradient(145deg,rgba(255,255,255,.91),rgba(235,236,247,.94));border-color:rgba(255,255,255,.9)}
+.confirm-icon{width:54px;height:54px;border-radius:19px;display:grid;place-items:center;margin:0 auto 14px;background:rgba(255,113,139,.13);border:1px solid rgba(255,113,139,.25);color:var(--red);font-size:25px}
+.confirm-card h2{text-align:center;margin:0 0 9px;font-size:19px}
+.confirm-card p{text-align:center;font-size:13px;line-height:1.55;margin:0 0 17px}
+.confirm-input{width:100%;border:1px solid var(--line);border-radius:14px;background:var(--panel2);padding:13px;color:var(--text);outline:none;margin:0 0 14px;text-align:center;letter-spacing:2px;font-weight:700}
+.confirm-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.confirm-actions button{min-height:47px}
+.danger-btn{border:1px solid rgba(255,113,139,.35);border-radius:15px;background:linear-gradient(135deg,#b93859,#e35c79);color:white;font-weight:700;padding:12px}
+.danger-btn:disabled{opacity:.35;filter:grayscale(.5)}
+@keyframes confirmIn{from{opacity:0;transform:translateY(9px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+.toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);background:#292638;color:white;border:1px solid #ffffff30;border-radius:14px;padding:12px 17px;font-size:12px;z-index:30;box-shadow:var(--shadow);max-width:90%;text-align:center}
+
+/* Selectores Liquid Glass: reemplazan el menú nativo del sistema */
+.glass-select{position:relative;min-width:0;width:100%;z-index:2}
+.glass-select.open{z-index:40}
+.glass-select-native{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;left:-9999px!important}
+.glass-select-trigger{width:100%;min-height:48px;padding:12px 42px 12px 14px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(135deg,rgba(255,255,255,.105),rgba(255,255,255,.035));color:var(--text);text-align:left;position:relative;backdrop-filter:blur(22px) saturate(170%);-webkit-backdrop-filter:blur(22px) saturate(170%);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 8px 24px rgba(0,0,0,.12);font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.glass-select-trigger:after{content:"";position:absolute;right:15px;width:8px;height:8px;border-right:1.7px solid var(--muted);border-bottom:1.7px solid var(--muted);transform:rotate(45deg) translateY(-2px);transition:transform .2s}
+.glass-select.open .glass-select-trigger:after{transform:rotate(225deg) translate(-1px,-1px)}
+.glass-select-menu{position:absolute;left:0;right:0;top:calc(100% + 8px);padding:6px;border:1px solid rgba(255,255,255,.2);border-radius:20px;background:rgba(24,23,34,.82);backdrop-filter:blur(32px) saturate(190%);-webkit-backdrop-filter:blur(32px) saturate(190%);box-shadow:0 18px 48px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.16);opacity:0;visibility:hidden;transform:translateY(-7px) scale(.985);transform-origin:top center;transition:opacity .18s,transform .18s,visibility .18s;max-height: min( min(48vh,360px), 360px);overflow:auto;z-index:60}
+body.light .glass-select-menu{background:rgba(250,250,255,.84);border-color:rgba(255,255,255,.8);box-shadow:0 18px 48px rgba(55,50,90,.2),inset 0 1px 0 #fff}
+.glass-select.open .glass-select-menu{opacity:1;visibility:visible;transform:translateY(0) scale(1)}
+.glass-option{width:100%;border:0;border-radius:14px;background:transparent;color:var(--text);padding:13px 12px;text-align:left;font-size:13px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.glass-option+.glass-option{border-top:1px solid rgba(255,255,255,.07)}
+.glass-option:active,.glass-option.selected{background:rgba(155,131,255,.2)}
+.glass-option.selected:after{content:"✓";color:var(--accent);font-weight:800;font-size:16px}
+body.light .glass-option+.glass-option{border-top-color:rgba(60,60,90,.08)}
+.day-heading{font-size:11px;letter-spacing:.7px;text-transform:uppercase;color:var(--muted);padding:15px 4px 7px;font-weight:700}
+.day-heading:first-child{padding-top:2px}
+
+@media(min-width:600px){body{padding:20px 0}.app{min-height:calc(100vh - 40px);border:1px solid var(--line);border-radius:34px;min-height:850px}.auth-wrap{min-height:800px}.bottomnav{bottom:15px}}
+
+.category-row{margin:13px 0}.category-meta{display:flex;justify-content:space-between;gap:10px;font-size:12px;margin-bottom:7px}.category-track{height:8px;border-radius:99px;background:var(--panel2);overflow:hidden}.category-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),#a78bfa)}.category-empty{font-size:12px;color:var(--muted);text-align:center;padding:15px 5px}
+
+/* Perfil, estilos de inicio y datos curiosos */
+.profile-avatar{width:76px;height:76px;border-radius:26px;object-fit:cover;border:2px solid var(--line);box-shadow:0 8px 25px #0002;background:var(--panel2)}
+.profile-avatar-wrap{width:76px;height:76px;margin:0 auto 14px;position:relative}
+.profile-avatar-fallback{position:absolute;inset:0;border-radius:26px;display:grid;place-items:center;font-size:30px;background:linear-gradient(145deg,var(--accent),var(--accent2));color:white;border:2px solid var(--line)}
+.profile-avatar-wrap.has-photo .profile-avatar-fallback{display:none}
+.profile-preview{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.profile-preview .profile-avatar-wrap{margin:0;flex:0 0 76px}
+.profile-preview .profile-avatar{width:76px;height:76px}
+.profile-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.profile-grid .field{min-width:0}
+/* Glass Simple es una pantalla de acceso independiente; el dashboard no cambia. */
+.auth-profile{display:none;align-items:center;gap:13px;padding:12px 20px 2px}
+.auth-profile .profile-avatar-wrap{width:58px;height:58px;flex:0 0 58px;margin:0}
+.auth-profile .profile-avatar{width:58px;height:58px;border-radius:20px}
+.auth-profile .profile-avatar-fallback{border-radius:20px;font-size:23px}
+.auth-profile-name{font-weight:800;font-size:16px;line-height:1.25}
+.auth-profile-caption{font-size:11px;color:var(--muted);margin-top:4px}
+.auth-simple-visual{display:none}
+.auth-simple-visual .visual-mark{width:76px;height:76px;border-radius:26px;margin:0 auto 16px;display:grid;place-items:center;background:linear-gradient(145deg,var(--accent),var(--accent2));box-shadow:0 12px 35px color-mix(in srgb,var(--accent) 35%,transparent);color:white;font-size:35px}
+.auth-simple-visual h2{font-size:24px;line-height:1.2;margin:0 0 10px;color:var(--text)}
+.auth-simple-visual p{font-size:13px;line-height:1.55;margin:0;color:var(--muted)}
+.simple-auth-layout{display:none}
+.app.auth-simple #auth{display:flex;justify-content:flex-start;gap:14px;min-height:calc(100vh - 80px);padding:12px 0 24px}
+.app.auth-simple #auth>.hero,.app.auth-simple #auth>.auth-card,.app.auth-simple #auth>.auth-profile,.app.auth-simple #auth>.auth-simple-visual{display:none!important}
+.app.auth-simple #auth .simple-auth-layout{display:flex;flex-direction:column;width:100%;gap:0;min-height:calc(100vh - 115px)}
+.simple-profile-row{display:flex;align-items:center;gap:14px;padding:12px 22px 0}
+.simple-avatar-wrap{width:66px;height:66px;flex:0 0 66px;margin:0}
+.simple-avatar-wrap .profile-avatar,.simple-avatar-wrap .profile-avatar-fallback{width:66px;height:66px;border-radius:22px}
+.simple-avatar-wrap .profile-avatar-fallback{font-size:25px}
+.simple-profile-copy{display:flex;flex-direction:column;gap:4px;min-width:0}
+.simple-profile-copy strong{font-size:19px;font-weight:800;color:var(--text)}
+.simple-profile-copy span{font-size:13px;color:var(--muted)}
+.simple-fact-card{margin:28px 20px 22px;min-height:40vh;padding:28px 22px;border-radius:27px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;box-shadow:var(--shadow)}
+.simple-fact-card .fact-kicker{font-size:11px;letter-spacing:1.3px;font-weight:800;color:var(--accent);margin-bottom:24px}
+#simpleFactText{font-size:clamp(22px,5.5vw,29px);line-height:1.45;font-weight:800;color:var(--text);margin:0}
+.simple-create-wrap[hidden]{display:none!important}
+.simple-create-wrap{padding:0;margin:0 20px 22px;box-sizing:border-box;width:calc(100% - 40px);max-width:calc(100% - 40px);min-width:0;flex:0 0 auto;align-self:center}
+.simple-create-wrap[hidden]{display:none!important}
+.simple-create-btn{width:100%;max-width:100%;min-width:0;box-sizing:border-box;overflow-wrap:anywhere}
+.simple-create-btn{display:block;width:100%;max-width:100%;min-width:0;min-height:68px;margin:0;box-sizing:border-box;border-radius:22px;font-size:19px;white-space:normal}
+.simple-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:0 16px;box-sizing:border-box}
+.simple-action{min-width:0;min-height:112px;border:1px solid var(--line);border-radius:25px;background:linear-gradient(145deg,rgba(255,255,255,.09),rgba(255,255,255,.035));color:var(--text);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:12px 7px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.simple-action span{font-size:29px;line-height:1.1;color:var(--accent)}
+.simple-action strong{font-size:12px;line-height:1.25;text-align:center}
+.simple-hint{font-size:11px;color:var(--muted);text-align:center;margin:18px 20px 0}
+.app.auth-simple.has-account #simpleCreateWrap{display:none}
+.app.auth-simple:not(.has-account) #simpleLoginBtn{opacity:.8}
+.app.auth-simple.simple-form-open #auth>.auth-card{display:block!important;margin:8px 14px 0;padding:19px 18px 23px;border-radius:25px}
+.app.auth-simple.simple-form-open #auth>.simple-auth-layout{display:none!important}
+.app.auth-simple.simple-form-open #auth>.auth-card .handle{display:none}
+.simple-form-back{display:block;margin:0 0 14px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:transparent;color:var(--muted);font-weight:700}
+.simple-form-back.hidden{display:none}
+.app.auth-simple #auth .auth-card .segment button#registerTab[hidden]{display:none}
+#registerTab[hidden]{display:none!important}
+@media(max-width:370px){.simple-actions{gap:7px;padding:0 12px}.simple-action{min-height:102px;padding:10px 4px}.simple-action strong{font-size:11px}.simple-fact-card{margin-left:14px;margin-right:14px}}
+@media(min-width:600px){.simple-fact-card{min-height:300px}}
+.welcome-screen{min-height:calc(100vh - 90px);display:flex;flex-direction:column;justify-content:space-between;padding-top:30px!important;padding-bottom:28px!important;text-align:center}
+.welcome-top{display:flex;flex-direction:column;align-items:center;padding-top:4vh}
+.welcome-fact{margin:28px 0 24px;padding:28px 22px;border-radius:26px;text-align:center;min-height:30vh;display:flex;flex-direction:column;justify-content:center;animation:welcomeFade .7s ease both}
+.fact-kicker{font-size:11px;letter-spacing:1.3px;font-weight:800;color:var(--accent);margin-bottom:18px}
+#welcomeFact{font-size:clamp(19px,5vw,25px);line-height:1.5;font-weight:800;color:var(--text);margin:0}
+.welcome-bottom{margin-top:auto}
+@keyframes welcomeFade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@media(min-width:600px){.app.auth-simple #auth .auth-simple-visual{min-height:300px}}
+@media(max-width:370px){.profile-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app" id="app" aria-label="Mi Dinero versión 1.17 PWA">
+  <header class="top">
+    <div class="brand"><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 9h18M16 14h2"/><path d="M7 6V4h11"/></svg></div><span>Mi Dinero</span></div>
+    <div style="width:42px"></div>
+  </header>
+
+  <section id="auth" class="auth-wrap">
+    <div class="simple-auth-layout" id="simpleAuthLayout">
+      <div class="simple-profile-row">
+        <div class="profile-avatar-wrap simple-avatar-wrap" id="simpleAuthAvatarWrap"><img class="profile-avatar" id="simpleAuthAvatar" alt="Foto de perfil"><div class="profile-avatar-fallback">👤</div></div>
+        <div class="simple-profile-copy"><strong id="simpleAuthName">Tu espacio personal</strong><span>Mi Dinero · Finanzas personales</span></div>
+      </div>
+      <div class="glass simple-fact-card">
+        <div class="fact-kicker" id="simpleFactKicker">✦ ¿SABÍAS QUE...? · 🎲 ALEATORIO</div>
+        <p id="simpleFactText">Descubre algo nuevo cada día.</p>
+      </div>
+      <div class="simple-create-wrap" id="simpleCreateWrap"><button class="primary simple-create-btn" id="simpleCreateBtn" type="button">Crear cuenta</button></div>
+      <div class="simple-actions">
+        <button class="simple-action" id="simpleLoginBtn" type="button"><span>👤</span><strong>Iniciar sesión</strong></button>
+        <button class="simple-action" id="simpleFingerprintBtn" type="button"><span>🫆</span><strong>Huella / Face ID</strong></button>
+        <button class="simple-action" id="simplePinBtn" type="button"><span>•••</span><strong>PIN</strong></button>
+      </div>
+      <p class="simple-hint" id="simpleAuthHint">Tus finanzas permanecen en este dispositivo.</p>
+    </div>
+    <div class="auth-profile" id="authProfile">
+      <div class="profile-avatar-wrap" id="authAvatarWrap"><img class="profile-avatar" id="authAvatar" alt="Foto de perfil"><div class="profile-avatar-fallback">👤</div></div>
+      <div style="min-width:0"><div class="auth-profile-name" id="authProfileName">Tu espacio personal</div><div class="auth-profile-caption">Mi Dinero · Finanzas personales</div></div>
+    </div>
+    <div class="glass auth-simple-visual" aria-label="Presentación de Mi Dinero">
+      <div class="visual-mark" aria-hidden="true">₿</div>
+      <h2>Tu dinero, a tu manera.</h2>
+      <p>Organiza tus ingresos, controla tus gastos y descubre cómo evoluciona tu dinero, todo en tu espacio personal.</p>
+    </div>
+    <div class="hero">
+      <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 9h18M16 14h2M7 6V4h11"/></svg></div>
+      <h1>Mi Dinero</h1>
+      <p class="sub">Tus ingresos y gastos, bajo control.</p>
+    </div>
+    <div class="glass auth-card" id="authCard">
+      <button class="simple-form-back hidden" id="simpleFormBack" type="button">← Volver</button>
+      <div class="handle"></div>
+      <div class="center"><h2 id="authTitle">Qué bueno verte</h2><p class="sub" id="authSub">Entra para revisar tus finanzas.</p></div>
+      <div class="segment"><button id="loginTab" class="active">Iniciar sesión</button><button id="registerTab">Crear cuenta</button></div>
+      <form id="authForm">
+        <label class="field" id="nameField"><span>Nombre</span><input id="nameInput" autocomplete="name" placeholder="¿Cómo te llamas?" required></label>
+        <label class="field"><span>Correo o usuario</span><input id="emailInput" type="text" autocomplete="username" placeholder="tu@correo.com" required></label>
+        <label class="field"><span>Contraseña</span><input id="passInput" type="password" autocomplete="current-password" placeholder="Contraseña" required minlength="8"></label>
+        <p id="authError" class="auth-error" role="alert" aria-live="polite"></p>
+        <label id="termsAcceptRow" class="field hidden" style="display:flex;align-items:flex-start;gap:9px;font-size:12px;line-height:1.45;color:var(--muted)"><input id="termsAccept" type="checkbox" style="width:17px;height:17px;flex:0 0 auto;margin-top:1px"><span>Acepto los <a href="#termsDetails" style="color:var(--accent);font-weight:700">términos y condiciones</a> y el aviso de privacidad.</span></label>
+        <button class="primary" id="authSubmit" type="submit">Entrar a Mi Dinero →</button>
+        <button class="secondary" type="button" id="passkeyBtn" style="margin-top:10px;display:flex;align-items:center;justify-content:center;gap:9px">
+          <span aria-hidden="true" style="font-size:19px">🫆</span> Entrar con llave de acceso
+        </button>
+      </form>
+      <p class="note">Tu perfil se guarda en este dispositivo. La llave de acceso requiere publicar Mi Dinero en una dirección HTTPS compatible; por ahora puedes entrar con tu contraseña local.</p>
+    </div>
+  </section>
+
+  <section id="welcomeScreen" class="screen hidden welcome-screen" aria-label="Bienvenida">
+    <div class="welcome-top">
+      <div class="profile-avatar-wrap" id="welcomeAvatarWrap">
+        <img class="profile-avatar" id="welcomeAvatar" alt="Foto de perfil">
+        <div class="profile-avatar-fallback">👤</div>
+      </div>
+      <p class="sub" style="margin:18px 0 8px;letter-spacing:1.5px;font-size:10px;font-weight:800">SESIÓN INICIADA</p>
+      <h1 style="font-size:30px">¡Bienvenido, <span id="welcomeName">amigo</span>!</h1>
+      <p class="sub">Tu espacio personal está listo.</p>
+    </div>
+    <div class="glass panel welcome-fact">
+      <div class="fact-kicker" id="welcomeFactKicker">✦ ¿SABÍAS QUE...?</div>
+      <p id="welcomeFact" aria-live="polite">Descubre algo nuevo cada vez que entras.</p>
+    </div>
+    <div class="welcome-bottom">
+      <button class="primary welcome-enter hidden" id="welcomeContinue" type="button">Entrar a Mi Dinero →</button>
+      <p class="note" id="welcomeLoading">Preparando tu espacio personal...</p>
+      <p class="note">Tus registros permanecen en este dispositivo. Cuida el acceso a tu teléfono y a tus respaldos.</p>
+    </div>
+  </section>
+
+  <section id="lockScreen" class="lock-screen hidden" aria-label="Sesión bloqueada">
+    <div class="lock-card">
+      <div class="logo">🔒</div>
+      <p class="sub" style="letter-spacing:1.3px;font-size:10px;font-weight:800;margin-bottom:8px">MI DINERO · SESIÓN PROTEGIDA</p>
+      <h1 style="font-size:27px">Tu sesión está bloqueada</h1>
+      <p class="sub">Vuelve a introducir tu contraseña para continuar.</p>
+      <form id="unlockForm">
+        <input id="unlockPassword" type="password" autocomplete="current-password" placeholder="Tu contraseña" required>
+        <p id="unlockError" class="lock-error" role="alert" aria-live="polite"></p>
+        <button class="primary" type="submit">Desbloquear →</button>
+      </form>
+      <button id="lockLogout" class="secondary" type="button" style="margin-top:10px">Cerrar sesión</button>
+      <p class="note">Tus movimientos siguen guardados en este dispositivo.</p>
+    </div>
+  </section>
+
+  <section id="dashboard" class="screen hidden">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin:4px 0 18px">
+      <div><p style="font-size:12px;margin:0 0 4px">Hola, <strong id="userName">amigo</strong> 👋</p><h1 style="margin:0">Tu resumen</h1></div>
+      <button class="secondary" style="width:auto;padding:10px 13px;font-size:12px" id="logoutBtn">Salir</button>
+    </div>
+    <div class="balance glass">
+      <small>Balance del periodo</small>
+      <div class="amount" id="balance">$0.00</div>
+      <div class="stats">
+        <div class="stat"><small><i class="dot" style="background:var(--green)"></i> Ingresos</small><strong class="green" id="incomeTotal">$0.00</strong></div>
+        <div class="stat"><small><i class="dot" style="background:var(--red)"></i> Gastos</small><strong class="red" id="expenseTotal">$0.00</strong></div>
+      </div>
+    </div>
+    <div class="toolbar">
+      <select class="control" id="currency"><option value="USD">🇺🇸 USD · Dólar</option><option value="MXN">🇲🇽 MXN · Peso mexicano</option></select>
+      <select class="control" id="period"><option value="month">Este mes</option><option value="year">Este año</option><option value="all">Todo el historial</option></select>
+    </div>
+    <div class="actions"><button class="add" id="addIncome">＋ Añadir ingreso</button><button id="addExpense">－ Añadir gasto</button></div>
+    <div class="section-head"><h2>Movimientos</h2><button class="linkbtn" id="exportBtn">Exportar respaldo</button></div>
+    <div class="glass panel" id="transactions"><div class="empty">Todavía no hay movimientos.<br>¡Añade tu primer ingreso o gasto! ✨</div></div>
+    <div class="section-head"><h2>¿En qué se va tu dinero?</h2></div>
+    <div class="glass panel" id="categoryBreakdown"><div class="empty">Tus gastos por categoría aparecerán aquí.</div></div>
+    <div class="section-head"><h2>Resumen anual</h2></div>
+    <div class="glass panel">
+      <div class="stats">
+        <div class="stat"><small>Total ingresado</small><strong class="green" id="yearIncome">$0.00</strong></div>
+        <div class="stat"><small>Total gastado</small><strong class="red" id="yearExpense">$0.00</strong></div>
+      </div>
+      <p id="yearMessage" style="font-size:12px;margin:15px 0 0">Aquí aparecerá tu resumen cuando registres movimientos.</p>
+    </div>
+  </section>
+
+  <section id="historyScreen" class="screen hidden">
+    <div style="display:flex;align-items:center;gap:10px;margin:4px 0 18px">
+      <button class="iconbtn" id="historyBack" aria-label="Volver al inicio">←</button>
+      <div><h1 style="margin:0">Historial</h1><p style="font-size:12px;margin:3px 0 0">Todos tus movimientos, organizados por fecha</p></div>
+    </div>
+    <div class="glass panel" style="margin-bottom:14px">
+      <div class="section-head" style="margin-top:0"><h2>Filtros</h2><button class="linkbtn" id="clearHistoryFilters">Limpiar</button></div>
+      <div class="modalgrid">
+        <label class="field"><span>Moneda</span><select id="historyCurrency" class="control"><option value="ALL">Todas</option><option value="USD">USD · Dólar</option><option value="MXN">MXN · Peso mexicano</option></select></label>
+        <label class="field"><span>Tipo</span><select id="historyType" class="control"><option value="ALL">Todos</option><option value="income">Ingresos</option><option value="expense">Gastos</option></select></label>
+      </div>
+      <label class="field"><span>Buscar por descripción o categoría</span><input id="historySearch" class="control" placeholder="Ej. almuerzo, sueldo..."></label>
+    </div>
+    <div class="section-head"><h2>Registros</h2><small id="historyCount" class="muted">0 movimientos</small></div>
+    <div class="glass panel" id="historyTransactions"><div class="empty">Todavía no hay movimientos.</div></div>
+  </section>
+
+  <section id="settingsScreen" class="screen hidden">
+    <div style="display:flex;align-items:center;gap:10px;margin:4px 0 18px">
+      <button class="iconbtn" id="settingsBack" aria-label="Volver al inicio">←</button>
+      <div><h1 style="margin:0">Ajustes</h1><p style="font-size:12px;margin:3px 0 0">Personaliza tu experiencia</p></div>
+    </div>
+
+    <div class="section-head"><h2>Mi perfil</h2></div>
+    <div class="glass panel">
+      <div class="profile-preview">
+        <div class="profile-avatar-wrap" id="settingsAvatarWrap"><img class="profile-avatar" id="settingsAvatar" alt="Foto de perfil"><div class="profile-avatar-fallback">👤</div></div>
+        <div style="min-width:0;flex:1"><strong id="profileDisplayName">Mi cuenta</strong><p id="profileDisplayActivity" style="font-size:12px;margin:5px 0 0">Completa tu perfil personal</p></div>
+      </div>
+      <label class="field"><span>Foto de perfil</span><input id="profilePhotoInput" type="file" accept="image/*"></label>
+      <button class="secondary" id="removeProfilePhoto" type="button" style="margin-top:2px">Quitar foto</button>
+      <div class="profile-grid">
+        <label class="field"><span>Nombre</span><input id="profileNameInput" maxlength="50" placeholder="Tu nombre"></label>
+        <label class="field"><span>Correo</span><input id="profileEmailInput" type="email" disabled></label>
+        <label class="field"><span>Fecha de nacimiento</span><input id="profileDobInput" type="date"></label>
+        <label class="field"><span>Edad</span><input id="profileAgeInput" type="text" placeholder="Se calcula sola" disabled></label>
+      </div>
+      <label class="field"><span>Ocupación o actividad</span><input id="profileActivityInput" maxlength="70" placeholder="Ej. estudiante, bombero, independiente..."></label>
+      <button class="primary" id="saveProfileBtn" type="button">Guardar perfil</button>
+      <p class="note" style="margin-bottom:0">Tu foto y tus datos de perfil se guardan en este dispositivo. La edad se calcula desde la fecha de nacimiento.</p>
+    </div>
+
+    <div class="section-head"><h2>Estilo de inicio</h2></div>
+    <div class="glass panel">
+      <p style="font-size:12px;margin:0 0 12px">Elige cómo quieres que se vea únicamente la pantalla de inicio de sesión. Tu dashboard conservará siempre su diseño Glass.</p>
+      <div class="modalgrid">
+        <button class="secondary" id="glassLayoutBtn" type="button">✨ Glass</button>
+        <button class="secondary" id="simpleLayoutBtn" type="button">☰ Simple</button>
+      </div>
+      <p id="layoutStatus" style="font-size:11px;margin:12px 0 0">Estilo actual: Glass</p>
+    </div>
+
+    <div class="section-head"><h2>Apariencia</h2></div>
+    <div class="glass panel">
+      <p style="font-size:12px;margin:0 0 12px">Elige cómo quieres ver Mi Dinero.</p>
+      <div class="modalgrid">
+        <button class="secondary" id="darkThemeBtn">🌙 Oscuro</button>
+        <button class="secondary" id="lightThemeBtn">☀️ Claro</button>
+      </div>
+      <p id="themeStatus" style="font-size:11px;margin:12px 0 0">Tema actual: oscuro</p>
+      <label class="field" style="margin-top:16px"><span>Color de Mi Dinero</span><select id="accentColorSelect" class="control"><option value="purple">💜 Morado</option><option value="emerald">💚 Esmeralda</option><option value="ocean">💙 Océano</option><option value="rose">🩷 Rosa</option><option value="amber">🧡 Ámbar</option></select></label>
+      <p id="accentColorStatus" style="font-size:11px;margin:5px 0 0">El color elegido se aplica a botones, detalles y elementos destacados.</p>
+      <label class="field" style="margin-top:16px"><span>Temas de «¿Sabías que...?»</span><select id="factCategorySelect" class="control"><option value="random">🎲 Aleatorio de todo</option><option value="finance">💰 Finanzas</option><option value="food">🍎 Comida</option><option value="technology">💻 Tecnología</option><option value="animals">🐾 Animales</option><option value="nature">🌿 Naturaleza</option></select></label>
+      <p id="factCategoryStatus" style="font-size:11px;margin:5px 0 0">Los datos curiosos aparecerán en la pantalla de bienvenida después de iniciar sesión.</p>
+    </div>
+
+    <div class="section-head"><h2>Datos y respaldo</h2></div>
+    <div class="glass panel">
+      <p style="font-size:12px">Tus registros se guardan localmente en este navegador. Exporta una copia para conservarlos si cambias de dispositivo o navegador.</p>
+      <button class="secondary" id="settingsExportBtn">⇩ Exportar respaldo</button>
+      <button class="secondary" id="settingsImportBtn" type="button" style="margin-top:9px">⇧ Restaurar respaldo</button>
+      <input id="backupImportFile" type="file" accept="application/json,.json" hidden>
+      <p style="font-size:10px;margin:9px 0 0">Para pasar tus datos desde el archivo anterior, exporta el respaldo allí y restáuralo aquí. La restauración solo se permite si esta instalación aún no tiene datos.</p>
+    </div>
+
+    <div class="section-head"><h2>Ayuda y soporte</h2></div>
+    <div class="glass panel">
+      <div class="reportrow"><strong>¿Cómo registro un gasto?</strong></div>
+      <p style="font-size:12px">Vuelve a Inicio y pulsa “Añadir gasto”. Completa cantidad, categoría, descripción y fecha, y guarda el movimiento.</p>
+      <div class="reportrow"><strong>¿Dónde veo mis movimientos anteriores?</strong></div>
+      <p style="font-size:12px">En Historial encontrarás todos los registros, agrupados por día. Puedes filtrar por moneda, tipo o buscar una descripción.</p>
+      <div class="reportrow"><strong>¿Se guardan mis datos?</strong></div>
+      <p style="font-size:12px">Sí, en el almacenamiento local de este navegador. No se sincronizan automáticamente con otros dispositivos.</p>
+      <div class="reportrow"><strong>¿Cómo conservo una copia?</strong></div>
+      <p style="font-size:12px">Usa “Exportar respaldo” y guarda el archivo JSON en un lugar seguro.</p>
+      <p style="font-size:11px;margin:12px 0 0">Soporte: esta versión es local y no tiene atención en línea todavía.</p>
+    </div>
+
+    <div class="section-head"><h2>Términos y condiciones</h2></div>
+    <div class="glass panel" id="termsDetails">
+      <details>
+        <summary style="font-weight:700;cursor:pointer">Leer términos de uso</summary>
+        <div style="font-size:12px;line-height:1.6;margin-top:12px">
+          <p><strong>1. Finalidad.</strong> Mi Dinero es una herramienta personal para anotar ingresos y gastos. No es una entidad financiera, banco, billetera, procesador de pagos ni servicio de asesoría financiera.</p>
+          <p><strong>2. Uso permitido.</strong> La persona usuaria se compromete a utilizar la aplicación de forma lícita y a no emplearla para ocultar, facilitar o registrar operaciones ilícitas, incluido el lavado de activos, fraude o financiación de actividades prohibidas.</p>
+          <p><strong>3. Exactitud.</strong> La persona usuaria es responsable de la veracidad, legalidad y exactitud de los datos que introduce. Los totales dependen de los registros ingresados y no verifican operaciones bancarias reales.</p>
+          <p><strong>4. Almacenamiento y respaldos.</strong> En esta versión los datos se almacenan localmente en el navegador del dispositivo. La persona usuaria debe proteger el dispositivo y los archivos de respaldo. Desinstalar el navegador, borrar sus datos o perder el dispositivo puede causar pérdida de información.</p>
+          <p><strong>5. Seguridad y disponibilidad.</strong> Se aplican medidas razonables dentro de las capacidades de esta versión, pero no se garantiza seguridad absoluta, detección automática de intrusiones, recuperación de datos ni disponibilidad ininterrumpida.</p>
+          <p><strong>6. Limitación.</strong> La aplicación se ofrece como herramienta de organización personal, sin garantía de que los resultados estén libres de errores. En la medida permitida por la ley, quien la desarrolla no será responsable por decisiones tomadas únicamente con base en sus cálculos, datos incorrectos ingresados por usuarios, pérdida de respaldos o usos ilícitos de terceros. Esta cláusula no excluye responsabilidades que legalmente no puedan excluirse.</p>
+          <p><strong>7. Requerimientos legales.</strong> No se promete confidencialidad absoluta ni se garantiza que la información pueda quedar fuera del alcance de requerimientos legales válidos. Si en el futuro existiera almacenamiento remoto, se publicará un aviso de privacidad actualizado.</p>
+          <p><strong>8. Eliminación.</strong> La opción “Borrar todos mis datos” elimina los datos locales de esta aplicación en el navegador actual. No elimina archivos exportados, copias externas ni datos de otros dispositivos.</p>
+          <p style="margin-bottom:0"><strong>9. Aceptación.</strong> Al crear una cuenta, la persona usuaria confirma que ha leído y acepta estos términos y el aviso de privacidad.</p>
+        </div>
+      </details>
+    </div>
+
+    <div class="section-head"><h2>Privacidad</h2></div>
+    <div class="glass panel">
+      <p style="font-size:12px">Puedes borrar los datos locales de Mi Dinero si ya no quieres conservar tu perfil ni tus movimientos en este navegador. Esta acción no se puede deshacer.</p>
+      <button class="secondary" id="wipeDataBtn" style="border-color:rgba(255,113,139,.45);color:var(--red)">⌫ Borrar todos mis datos</button>
+      <p style="font-size:10px;margin:10px 0 0">Esto elimina el perfil y los registros guardados por esta aplicación en este navegador. No elimina copias exportadas ni datos de otros dispositivos.</p>
+    </div>
+  </section>
+
+  <nav id="bottomNav" class="bottomnav glass hidden">
+    <button class="active" id="navHome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"/></svg>Inicio</button>
+    <button id="navHistory"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5m4-1v5l4 2"/></svg>Historial</button>
+    <button id="navSettings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.6a8 8 0 0 1-1.5.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.6-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.8L6.3 12l1.4-2.4 1.7.6a8 8 0 0 1 1.5-.9l.3-1.8H14l.3 1.8a8 8 0 0 1 1.5.9l1.7-.6 1.4 2.4-1.4 1.1a7 7 0 0 1-.1 1.9z"/></svg>Ajustes</button>
+  </nav>
+</div>
+
+<div id="modalBack" class="modal-back hidden">
+  <div class="modal">
+    <div class="modalhead"><h2 id="modalTitle">Añadir movimiento</h2><button class="iconbtn" id="closeModal">✕</button></div>
+    <form id="movementForm">
+      <label class="field"><span>Tipo</span><select id="type"><option value="income">Ingreso</option><option value="expense">Gasto</option></select></label>
+      <div class="modalgrid">
+        <label class="field"><span>Cantidad</span><input id="amountInput" type="number" min="0.01" step="0.01" placeholder="0.00" required></label>
+        <label class="field"><span>Moneda</span><select id="moveCurrency"><option value="USD">USD · Dólar</option><option value="MXN">MXN · Peso mexicano</option></select></label>
+      </div>
+      <label class="field"><span>Categoría</span><select id="category"><option>Sueldo</option><option>Comida</option><option>Transporte</option><option>Vivienda</option><option>Salud</option><option>Compras</option><option>Servicios</option><option>Estudios</option><option>Otros</option></select></label>
+      <label class="field"><span>Descripción</span><input id="description" placeholder="Ej. Almuerzo, pago semanal..."></label>
+      <label class="field"><span>Fecha</span><input id="dateInput" type="date" required></label>
+      <div class="modal-actions"><button type="button" class="secondary" id="cancelModal">Cancelar</button><button type="submit" class="primary">Guardar movimiento</button></div>
+    </form>
+  </div>
+</div>
+
+<div id="confirmBack" class="confirm-back hidden" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+  <div class="confirm-card">
+    <div class="confirm-icon" id="confirmIcon">!</div>
+    <h2 id="confirmTitle">¿Confirmar acción?</h2>
+    <p id="confirmMessage">Esta acción no se puede deshacer.</p>
+    <input id="confirmPhrase" class="confirm-input hidden" type="text" autocomplete="off" autocapitalize="characters" placeholder="Escribe BORRAR">
+    <div class="confirm-actions">
+      <button type="button" class="secondary" id="confirmCancel">Cancelar</button>
+      <button type="button" class="danger-btn" id="confirmAccept">Eliminar</button>
+    </div>
+  </div>
+</div>
+<div id="termsModalBack" class="confirm-back hidden" role="dialog" aria-modal="true" aria-labelledby="termsModalTitle">
+  <div class="confirm-card" style="width:min(100%,480px);max-height:86vh;overflow:auto;text-align:left">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px">
+      <h2 id="termsModalTitle" style="margin:0;text-align:left">Términos y condiciones</h2>
+      <button type="button" class="iconbtn" id="closeTermsModal" aria-label="Cerrar">✕</button>
+    </div>
+    <div id="termsModalContent" style="font-size:12px;line-height:1.65"></div>
+    <button type="button" class="primary" id="acceptTermsView" style="margin-top:14px">Volver al registro</button>
+  </div>
+</div>
+<div id="toast" class="toast hidden"></div>
+<script>
+const $=id=>document.getElementById(id);
+
+let confirmAction=null;
+function showConfirm({title='¿Confirmar acción?',message='Esta acción no se puede deshacer.',accept='Confirmar',phrase=null,onAccept=()=>{}}){
+  confirmAction=onAccept;
+  $('confirmTitle').textContent=title;
+  $('confirmMessage').textContent=message;
+  $('confirmAccept').textContent=accept;
+  $('confirmPhrase').classList.toggle('hidden',!phrase);
+  $('confirmPhrase').value='';
+  $('confirmAccept').disabled=!!phrase;
+  $('confirmPhrase').oninput=()=>{$('confirmAccept').disabled=$('confirmPhrase').value.trim()!==phrase};
+  $('confirmBack').classList.remove('hidden');
+  $('confirmAccept').onclick=()=>{
+    if(phrase && $('confirmPhrase').value.trim()!==phrase)return;
+    const action=confirmAction;closeConfirm();action?.();
+  };
+}
+function closeConfirm(){ $('confirmBack').classList.add('hidden');confirmAction=null; }
+$('confirmCancel').onclick=closeConfirm;
+$('confirmBack').addEventListener('click',e=>{if(e.target===$('confirmBack'))closeConfirm()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('confirmBack').classList.contains('hidden'))closeConfirm()});
+
+
+const DB='midinero_v1_data';
+function loadLocalData(){try{const raw=localStorage.getItem(DB);const parsed=raw?JSON.parse(raw):{};return {user:parsed&&typeof parsed.user==='object'?parsed.user:null,transactions:Array.isArray(parsed?.transactions)?parsed.transactions:[]}}catch(err){return {user:null,transactions:[]}}}
+let data=loadLocalData();
+let authMode='login', currentType='income';
+const save=()=>{try{localStorage.setItem(DB,JSON.stringify(data));return true}catch(err){toast?.('No hay espacio suficiente para guardar. Exporta un respaldo y libera espacio.');return false}};
+const money=(n,c)=>new Intl.NumberFormat('es-'+(c==='MXN'?'MX':'EC'),{style:'currency',currency:c}).format(n||0);
+const toast=t=>{const el=$('toast');el.textContent=t;el.classList.remove('hidden');setTimeout(()=>el.classList.add('hidden'),2300)};
+function setTheme(){document.body.classList.toggle('light',localStorage.getItem('midinero_theme')==='light')}
+setTheme();
+const accentPalettes={purple:['#9b83ff','#7158e8'],emerald:['#42c99a','#168b69'],ocean:['#55a9f5','#3478d4'],rose:['#f28ab5','#d94f88'],amber:['#f3b64f','#d88725']};
+function applyAccentColor(color){const pair=accentPalettes[color]||accentPalettes.purple;document.documentElement.style.setProperty('--accent',pair[0]);document.documentElement.style.setProperty('--accent2',pair[1]);localStorage.setItem('midinero_accent',color);const sel=$('accentColorSelect');if(sel)sel.value=accentPalettes[color]?color:'purple';const status=$('accentColorStatus');if(status)status.textContent='Color actual: '+({purple:'morado',emerald:'esmeralda',ocean:'océano',rose:'rosa',amber:'ámbar'}[color]||'morado');}
+applyAccentColor(localStorage.getItem('midinero_accent')||'purple');
+function applyLayout(){const app=document.querySelector('.app');if(!app)return;const simple=localStorage.getItem('midinero_layout')==='simple';app.classList.toggle('auth-simple',simple);app.classList.remove('simple-form-open');$('authCard')?.classList.toggle('hidden',simple);$('simpleFormBack')?.classList.add('hidden');updateSimpleAuthState?.()}
+applyLayout();
+function applyLayoutChoice(layout){localStorage.setItem('midinero_layout',layout);applyLayout();updateLayoutStatus();renderAuthHeader();updateFactCategoryStatus();renderWelcomeFact();toast(layout==='simple'?'Inicio Simple activado':'Inicio Glass activado ✨')}
+function updateLayoutStatus(){const simple=document.querySelector('.app').classList.contains('auth-simple');if($('layoutStatus'))$('layoutStatus').textContent='Estilo de inicio actual: '+(simple?'Simple':'Glass');$('glassLayoutBtn')?.classList.toggle('primary',!simple);$('simpleLayoutBtn')?.classList.toggle('primary',simple)}
+$('glassLayoutBtn').onclick=()=>applyLayoutChoice('glass');
+$('simpleLayoutBtn').onclick=()=>applyLayoutChoice('simple');
+
+function applyTheme(theme){
+  localStorage.setItem('midinero_theme',theme);
+  setTheme();
+  updateThemeStatus();
+  toast(theme==='light'?'Tema claro activado ☀️':'Tema oscuro activado 🌙');
+}
+function updateThemeStatus(){
+  const light=document.body.classList.contains('light');
+  const status=$('themeStatus');
+  if(status)status.textContent='Tema actual: '+(light?'claro':'oscuro');
+  $('darkThemeBtn')?.classList.toggle('primary',!light);
+  $('lightThemeBtn')?.classList.toggle('primary',light);
+}
+$('darkThemeBtn').onclick=()=>applyTheme('dark');
+$('lightThemeBtn').onclick=()=>applyTheme('light');
+$('accentColorSelect').onchange=()=>{applyAccentColor($('accentColorSelect').value);toast('Color de la aplicación actualizado ✨')};
+function updateFactCategoryStatus(){const names={random:'aleatorios de todas las categorías',finance:'financieros',food:'de comida',technology:'de tecnología',animals:'de animales',nature:'de naturaleza'};const cat=localStorage.getItem('midinero_fact_category')||'random';const place=localStorage.getItem('midinero_layout')==='simple'?'en la pantalla de acceso Simple':'en la bienvenida después de iniciar sesión';if($('factCategoryStatus'))$('factCategoryStatus').textContent='Verás datos '+(names[cat]||names.random)+' '+place+'.'}
+$('factCategorySelect').onchange=()=>{localStorage.setItem('midinero_fact_category',$('factCategorySelect').value);renderWelcomeFact();const names={random:'aleatorios de todas las categorías',finance:'financieros',food:'de comida',technology:'de tecnología',animals:'de animales',nature:'de naturaleza'};const place=localStorage.getItem('midinero_layout')==='simple'?'en la pantalla de acceso Simple':'en la bienvenida después de iniciar sesión';$('factCategoryStatus').textContent='Verás datos '+names[$('factCategorySelect').value]+' '+place+'.';toast('Preferencia de datos curiosos guardada')};
+
+function switchAuth(mode){clearAuthError();if(mode==='register'&&data.user){mode='login';showAuthError('Ya existe una cuenta en este dispositivo. Inicia sesión para continuar.')}authMode=mode;$('loginTab').classList.toggle('active',mode==='login');$('registerTab').classList.toggle('active',mode==='register');$('nameField').classList.toggle('hidden',mode==='login');$('nameInput').required=mode==='register';$('termsAcceptRow').classList.toggle('hidden',mode==='login');$('termsAccept').required=mode==='register';$('termsAccept').checked=false;$('registerTab').hidden=!!data.user;$('authTitle').textContent=mode==='login'?'Qué bueno verte':'Crea tu espacio';$('authSub').textContent=mode==='login'?'Entra para revisar tus finanzas.':'Empieza a organizar tu dinero.';$('authSubmit').textContent=mode==='login'?'Entrar a Mi Dinero →':'Crear cuenta gratis';$('passInput').autocomplete=mode==='login'?'current-password':'new-password';$('passInput').minLength=8}
+$('loginTab').onclick=()=>switchAuth('login');$('registerTab').onclick=()=>switchAuth('register');
+
+async function passwordHash(password,salt){
+  if(!window.crypto?.subtle)throw new Error('Este navegador no permite crear una contraseña protegida. Abre Mi Dinero en un navegador moderno.');
+  const enc=new TextEncoder();
+  const key=await crypto.subtle.importKey('raw',enc.encode(password),'PBKDF2',false,['deriveBits']);
+  const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode(salt),iterations:150000,hash:'SHA-256'},key,256);
+  return [...new Uint8Array(bits)].map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+$('passkeyBtn').onclick=()=>{
+  const secure=window.isSecureContext && !!window.PublicKeyCredential && !!navigator.credentials;
+  if(!secure){toast('La llave de acceso estará disponible al publicar Mi Dinero en HTTPS 🔐');return;}
+  toast('La llave de acceso aún necesita configurarse con un servidor de autenticación.');
+};
+
+function openSimpleAuth(mode){
+  document.querySelector('.app').classList.add('simple-form-open');
+  $('authCard').classList.remove('hidden');
+  switchAuth(mode);
+  if(mode==='login'&&data.user)$('emailInput').value=data.user.email||'';
+  $('passInput').value='';
+  $('simpleFormBack').classList.remove('hidden');
+  $('authError').textContent='';$('authError').classList.remove('show');
+}
+$('simpleCreateBtn').onclick=()=>{if(data.user){toast('Ya existe una cuenta. Inicia sesión.');updateSimpleAuthState();return}openSimpleAuth('register')};
+$('simpleLoginBtn').onclick=()=>openSimpleAuth('login');
+$('simpleFingerprintBtn').onclick=()=>{$('passkeyBtn').click()};
+$('simplePinBtn').onclick=()=>toast('El acceso con PIN todavía no está configurado. Por ahora utiliza tu contraseña.');
+$('simpleFormBack').onclick=()=>{document.querySelector('.app').classList.remove('simple-form-open');$('authCard').classList.add('hidden');$('passInput').value='';clearAuthError();renderAuthHeader()};
+
+function hideAllMain(){['auth','welcomeScreen','dashboard','historyScreen','settingsScreen','bottomNav'].forEach(id=>$(id)?.classList.add('hidden'))}
+const welcomeFacts={
+ finance:['Llevar un registro de tus gastos ayuda a descubrir pequeños hábitos que puedes mejorar.','Ahorrar una cantidad pequeña con frecuencia puede sumar mucho con el paso del tiempo.','Separar tus gastos necesarios de los gustos personales ayuda a planificar mejor tu mes.','Comparar tus gastos entre meses te permite reconocer cambios y tomar decisiones con más información.'],
+ food:['El cuerpo necesita agua todos los días para regular su temperatura y transportar nutrientes.','Las legumbres aportan fibra y proteínas vegetales, además de ser muy versátiles en la cocina.','Comer frutas y verduras de distintos colores ayuda a variar los nutrientes de tu alimentación.','La avena contiene fibra soluble, que forma parte de una alimentación equilibrada.'],
+ technology:['El primer mensaje de texto SMS se envió en 1992 y decía «Merry Christmas».','Un código QR puede almacenar información que una cámara lee en segundos.','El modo avión desactiva las conexiones inalámbricas del teléfono para determinados usos.','Las contraseñas largas y únicas ayudan a proteger mejor tus cuentas digitales.'],
+ animals:['Los pulpos tienen tres corazones y sangre de color azulado.','Las nutrias marinas suelen tomarse de las patas mientras flotan para no separarse.','Las abejas pueden comunicar la ubicación de alimento mediante movimientos conocidos como danza.','Los elefantes pueden reconocerse en espejos, una capacidad observada en pruebas de autoconciencia.'],
+ nature:['Los árboles pueden intercambiar señales químicas con otros organismos de su entorno.','Un arcoíris aparece cuando la luz interactúa con gotas de agua en el aire.','Los manglares ayudan a proteger las costas y sirven de refugio para muchas especies.','El suelo sano alberga una enorme diversidad de organismos microscópicos.']
+};
+const factLabels={finance:'💰 FINANZAS',food:'🍎 COMIDA',technology:'💻 TECNOLOGÍA',animals:'🐾 ANIMALES',nature:'🌿 NATURALEZA'};
+function renderAuthHeader(){
+  const u=data.user||{};
+  if($('authProfileName'))$('authProfileName').textContent=u.name||'Tu espacio personal';
+  if($('simpleAuthName'))$('simpleAuthName').textContent=u.name||'Tu espacio personal';
+  ['authAvatar','simpleAuthAvatar'].forEach(id=>{const img=$(id);if(!img)return;if(u.photo){img.src=u.photo;img.style.display='block'}else{img.removeAttribute('src');img.style.display='none'}});
+  $('authAvatarWrap')?.classList.toggle('has-photo',!!u.photo);
+  $('simpleAuthAvatarWrap')?.classList.toggle('has-photo',!!u.photo);
+  updateSimpleAuthState();
+}
+function updateSimpleAuthState(){
+  const hasAccount=!!(data && data.user && typeof data.user==='object');
+  const app=document.querySelector('.app');
+  app?.classList.toggle('has-account',hasAccount);
+  const createWrap=$('simpleCreateWrap');
+  if(createWrap){createWrap.hidden=hasAccount;createWrap.setAttribute('aria-hidden',hasAccount?'true':'false');}
+  const registerTab=$('registerTab');
+  if(registerTab)registerTab.hidden=hasAccount;
+  if(hasAccount && authMode==='register')switchAuth('login');
+  if($('simpleAuthHint'))$('simpleAuthHint').textContent=hasAccount?'Tu cuenta ya está creada. Elige cómo quieres iniciar sesión.':'Crea tu cuenta para comenzar a organizar tus finanzas.';
+  if($('simpleCreateBtn'))$('simpleCreateBtn').disabled=hasAccount;
+}
+function renderWelcomeFact(){
+  const preference=localStorage.getItem('midinero_fact_category')||'random';
+  const keys=Object.keys(welcomeFacts);
+  const category=preference==='random'?keys[Math.floor(Math.random()*keys.length)]:preference;
+  const facts=welcomeFacts[category]||welcomeFacts.finance;
+  const fact=facts[Math.floor(Math.random()*facts.length)],label='✦ ¿SABÍAS QUE...? · '+(factLabels[category]||'🎲 ALEATORIO');
+  $('welcomeFact').textContent=fact;$('welcomeFactKicker').textContent=label;
+  if($('simpleFactText'))$('simpleFactText').textContent=fact;
+  if($('simpleFactKicker'))$('simpleFactKicker').textContent=label;
+}
+renderAuthHeader();
+renderWelcomeFact();
+
+function updateProfileAge(){const dob=$('profileDobInput').value;if(!dob){$('profileAgeInput').value='';return}const birth=new Date(dob+'T12:00:00'),today=new Date();let age=today.getFullYear()-birth.getFullYear();if(today.getMonth()<birth.getMonth()||(today.getMonth()===birth.getMonth()&&today.getDate()<birth.getDate()))age--; $('profileAgeInput').value=age>=0&&age<=120?age+' años':'Fecha no válida'}
+function paintAvatar(photo){['welcomeAvatar','settingsAvatar','authAvatar','simpleAuthAvatar'].forEach(id=>{const img=$(id);if(!img)return;if(photo){img.src=photo;img.style.display='block'}else{img.removeAttribute('src');img.style.display='none'}});$('welcomeAvatarWrap')?.classList.toggle('has-photo',!!photo);$('settingsAvatarWrap')?.classList.toggle('has-photo',!!photo);$('authAvatarWrap')?.classList.toggle('has-photo',!!photo);$('simpleAuthAvatarWrap')?.classList.toggle('has-photo',!!photo);if($('authProfileName'))$('authProfileName').textContent=data.user?.name||'Tu espacio personal';if($('simpleAuthName'))$('simpleAuthName').textContent=data.user?.name||'Tu espacio personal';updateSimpleAuthState()}
+function populateProfile(){const u=data.user||{};$('profileNameInput').value=u.name||'';$('profileEmailInput').value=u.email||'';$('profileDobInput').value=u.birthDate||'';$('profileActivityInput').value=u.activity||'';updateProfileAge();$('profileDisplayName').textContent=u.name||'Mi cuenta';$('profileDisplayActivity').textContent=u.activity||'Completa tu perfil personal';paintAvatar(u.photo||'')}
+$('profileDobInput').addEventListener('change',updateProfileAge);
+$('profilePhotoInput').addEventListener('change',async e=>{const file=e.target.files?.[0];if(!file)return;if(!file.type.startsWith('image/')){toast('Selecciona una imagen válida');e.target.value='';return}if(file.size>10*1024*1024){toast('La imagen debe pesar menos de 10 MB');e.target.value='';return}try{const bitmap=await createImageBitmap(file),scale=Math.min(1,512/Math.max(bitmap.width,bitmap.height)),canvas=document.createElement('canvas');canvas.width=Math.round(bitmap.width*scale);canvas.height=Math.round(bitmap.height*scale);canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);const photo=canvas.toDataURL('image/jpeg',.78);if(!data.user)throw new Error('Inicia sesión primero');data.user.photo=photo;save();paintAvatar(photo);toast('Foto de perfil actualizada 💜')}catch(err){toast('No se pudo cargar esa imagen. Prueba otra.')}e.target.value=''});
+$('removeProfilePhoto').onclick=()=>{if(!data.user)return;data.user.photo='';save();paintAvatar('');toast('Foto de perfil eliminada')};
+$('saveProfileBtn').onclick=()=>{if(!data.user)return;const name=$('profileNameInput').value.trim(),dob=$('profileDobInput').value,activity=$('profileActivityInput').value.trim();if(!name){toast('Escribe tu nombre');return}if(dob){const d=new Date(dob+'T12:00:00');if(Number.isNaN(d.getTime())||d>new Date()||d.getFullYear()<1900){toast('Revisa la fecha de nacimiento');return}}data.user.name=name;data.user.birthDate=dob;data.user.activity=activity;save();$('profileDisplayName').textContent=name;$('profileDisplayActivity').textContent=activity||'Completa tu perfil personal';$('userName').textContent=name;renderAuthHeader();toast('Perfil guardado correctamente 💜')};
+let welcomeTimer=null;
+function enterAfterLogin(){const simple=document.querySelector('.app')?.classList.contains('auth-simple');if(simple)showDashboard();else showWelcome()}
+function showWelcome(){
+  hideAllMain();clearTimeout(welcomeTimer);$('lockScreen').classList.add('hidden');
+  $('welcomeName').textContent=data.user?.name||'amigo';
+  paintAvatar(data.user?.photo||'');renderWelcomeFact();
+  $('welcomeContinue').classList.add('hidden');$('welcomeLoading').classList.remove('hidden');
+  $('welcomeScreen').classList.remove('hidden');
+  welcomeTimer=setTimeout(()=>{$('welcomeLoading').classList.add('hidden');$('welcomeContinue').classList.remove('hidden')},2600);
+}
+if($('welcomeContinue'))$('welcomeContinue').onclick=()=>{clearTimeout(welcomeTimer);showDashboard()};
+function showDashboard(){clearTimeout(welcomeTimer);hideAllMain();$('dashboard').classList.remove('hidden');$('bottomNav').classList.remove('hidden');$('userName').textContent=data.user?.name||'amigo';setActiveNav('navHome');render();sessionUnlocked=true;sessionLocked=false;scheduleIdleLock()}
+function showAuthError(message){const el=$('authError');el.textContent=message;el.classList.add('show')}
+function clearAuthError(){const el=$('authError');el.textContent='';el.classList.remove('show')}
+$('emailInput').addEventListener('input',clearAuthError);
+$('passInput').addEventListener('input',clearAuthError);
+$('authForm').onsubmit=async e=>{
+  e.preventDefault();clearAuthError();
+  const email=$('emailInput').value.trim().toLowerCase(),pass=$('passInput').value;
+  if(!email){showAuthError('Escribe tu correo o usuario.');return}
+  if(email.includes('@')&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){showAuthError('El formato del correo no es válido. Revísalo e inténtalo otra vez.');return}
+  if(!pass){showAuthError('Escribe tu contraseña.');return}
+  if(pass.length<8){showAuthError('La contraseña debe tener al menos 8 caracteres.');return}
+  try{
+    if(authMode==='register'){
+      if(data.user){showAuthError('Ya existe una cuenta en este dispositivo. Inicia sesión para continuar; no se sobrescribirán tus datos.');switchAuth('login');return}
+      const name=$('nameInput').value.trim();
+      if(!name){showAuthError('Escribe tu nombre.');return}
+      if(!email.includes('@')){showAuthError('Para crear tu cuenta, introduce un correo electrónico válido.');return}
+      if(!$('termsAccept').checked){showAuthError('Debes aceptar los términos y condiciones.');return}
+      const salt=crypto.getRandomValues(new Uint8Array(16));
+      const saltHex=[...salt].map(b=>b.toString(16).padStart(2,'0')).join('');
+      const hash=await passwordHash(pass,saltHex);
+      data.user={name,email,passwordSalt:saltHex,passwordHash:hash,termsAcceptedAt:new Date().toISOString(),termsVersion:'1.1',welcomeSeen:false};
+      if(!save()){showAuthError('No se pudo guardar tu cuenta. Libera espacio en el navegador e inténtalo de nuevo.');return}toast('Cuenta creada y términos aceptados.');renderAuthHeader();enterAfterLogin();
+    }else{
+      if(!data.user){showAuthError('No se pudo iniciar sesión. Comprueba tus datos o crea una cuenta.');return}
+      if(email!==String(data.user.email||'').toLowerCase()) {showAuthError('Correo/usuario o contraseña incorrectos. Comprueba tus datos.');return;}
+      if(!data.user.passwordHash||!data.user.passwordSalt){showAuthError('Esta cuenta es de una versión anterior. Crea una contraseña nueva; tus movimientos se conservarán.');switchAuth('register');$('emailInput').value=data.user.email||email;$('nameInput').value=data.user.name||'';return;}
+      const hash=await passwordHash(pass,data.user.passwordSalt);
+      if(hash!==data.user.passwordHash){showAuthError('Contraseña incorrecta. Inténtalo de nuevo.');$('passInput').value='';$('passInput').focus();return;}
+      enterAfterLogin();
+    }
+  }catch(err){showAuthError(err.message||'No se pudo verificar la cuenta.');}
+};
+
+// Bloqueo local por inactividad o al pasar la aplicación a segundo plano.
+const IDLE_LOCK_MS=60*1000;
+let idleLockTimer=null, sessionUnlocked=false, sessionLocked=false;
+function clearIdleTimer(){if(idleLockTimer)clearTimeout(idleLockTimer);idleLockTimer=null}
+function scheduleIdleLock(){clearIdleTimer();if(!sessionUnlocked||sessionLocked||$('dashboard').classList.contains('hidden'))return;idleLockTimer=setTimeout(lockSession,IDLE_LOCK_MS)}
+function lockSession(){if(!sessionUnlocked||sessionLocked||$('dashboard').classList.contains('hidden'))return;sessionLocked=true;clearIdleTimer();hideAllMain();$('lockScreen').classList.remove('hidden');$('unlockPassword').value='';$('unlockError').textContent='';}
+function unlockSession(){sessionLocked=false;sessionUnlocked=true;$('lockScreen').classList.add('hidden');showDashboard();scheduleIdleLock()}
+['pointerdown','pointermove','keydown','touchstart','scroll'].forEach(evt=>document.addEventListener(evt,()=>{if(sessionUnlocked&&!sessionLocked)scheduleIdleLock()},{passive:true}));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)lockSession()});
+window.addEventListener('pagehide',()=>{if(sessionUnlocked&&!sessionLocked)lockSession()});
+$('unlockForm').onsubmit=async e=>{e.preventDefault();$('unlockError').textContent='';const pass=$('unlockPassword').value;if(!pass){$('unlockError').textContent='Escribe tu contraseña.';return}try{const hash=await passwordHash(pass,data.user.passwordSalt);if(hash!==data.user.passwordHash){$('unlockError').textContent='Contraseña incorrecta. Inténtalo de nuevo.';$('unlockPassword').value='';$('unlockPassword').focus();return}unlockSession()}catch(err){$('unlockError').textContent=err.message||'No se pudo verificar la contraseña.'}};
+$('lockLogout').onclick=()=>{sessionUnlocked=false;sessionLocked=false;clearIdleTimer();$('lockScreen').classList.add('hidden');hideAllMain();$('auth').classList.remove('hidden');switchAuth('login');renderAuthHeader();renderWelcomeFact();$('passInput').value='';clearAuthError()};
+$('logoutBtn').onclick=()=>{sessionUnlocked=false;sessionLocked=false;clearIdleTimer();hideAllMain();$('auth').classList.remove('hidden');switchAuth('login');renderAuthHeader();renderWelcomeFact();$('passInput').value='';clearAuthError()};
+function openModal(type){currentType=type;$('type').value=type;$('modalTitle').textContent=type==='income'?'Añadir ingreso':'Añadir gasto';$('moveCurrency').value=$('currency').value;$('dateInput').value=new Date().toISOString().slice(0,10);$('modalBack').classList.remove('hidden');$('amountInput').focus()}
+function closeModal(){$('modalBack').classList.add('hidden')}
+$('addIncome').onclick=()=>openModal('income');$('addExpense').onclick=()=>openModal('expense');$('closeModal').onclick=$('cancelModal').onclick=closeModal;
+$('type').onchange=()=>{$('modalTitle').textContent=$('type').value==='income'?'Añadir ingreso':'Añadir gasto'};
+$('movementForm').onsubmit=e=>{e.preventDefault();const amount=Number($('amountInput').value);if(!(amount>0))return toast('Ingresa una cantidad válida');data.transactions.unshift({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),type:$('type').value,amount,currency:$('moveCurrency').value,category:$('category').value,description:$('description').value.trim(),date:$('dateInput').value});save();e.target.reset();closeModal();render();toast('Movimiento guardado ✨')};
+$('currency').onchange=render;$('period').onchange=render;
+function inPeriod(t,p){const d=new Date(t.date+'T12:00:00'),now=new Date();if(p==='month')return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear();if(p==='year')return d.getFullYear()===now.getFullYear();return true}
+function render(){const c=$('currency').value,p=$('period').value,tx=data.transactions.filter(t=>t.currency===c&&inPeriod(t,p));const inc=tx.filter(t=>t.type==='income').reduce((a,t)=>a+t.amount,0),exp=tx.filter(t=>t.type==='expense').reduce((a,t)=>a+t.amount,0);$('balance').textContent=money(inc-exp,c);$('incomeTotal').textContent=money(inc,c);$('expenseTotal').textContent=money(exp,c);
+const list=$('transactions');list.innerHTML='';if(!tx.length)list.innerHTML='<div class="empty">Todavía no hay movimientos.<br>¡Añade tu primer ingreso o gasto! ✨</div>';const sorted=[...tx].sort((a,b)=>b.date.localeCompare(a.date));let shownDate='';sorted.slice(0,100).forEach(t=>{if(t.date!==shownDate){shownDate=t.date;const heading=document.createElement('div');heading.className='day-heading';heading.textContent=new Date(t.date+'T12:00:00').toLocaleDateString('es-EC',{weekday:'long',day:'numeric',month:'long',year:'numeric'});list.appendChild(heading)}const row=document.createElement('div');row.className='transaction';const sign=t.type==='income'?'+':'−';row.innerHTML=`<div class="ticon">${t.type==='income'?'↙':'↗'}</div><div class="tmain"><strong></strong><small></small></div><div class="tvalue ${t.type==='income'?'green':'red'}">${sign}${money(t.amount,c)}</div>`;row.querySelector('strong').textContent=t.description||t.category;row.querySelector('small').textContent=`${t.category} · ${t.description?'Detalle: '+t.description:'Sin descripción'}`;list.appendChild(row)});
+const expenses=tx.filter(t=>t.type==='expense');const byCategory={};expenses.forEach(t=>{const key=t.category||'Otros';byCategory[key]=(byCategory[key]||0)+t.amount});const ranked=Object.entries(byCategory).sort((a,b)=>b[1]-a[1]);const breakdown=$('categoryBreakdown');breakdown.innerHTML='';if(!ranked.length){breakdown.innerHTML='<div class="category-empty">Todavía no hay gastos en este periodo.</div>'}else{const totalExpenses=expenses.reduce((a,t)=>a+t.amount,0);ranked.slice(0,5).forEach(([category,amount])=>{const row=document.createElement('div');row.className='category-row';const meta=document.createElement('div');meta.className='category-meta';const name=document.createElement('strong');name.textContent=category;const value=document.createElement('span');value.textContent=money(amount,c)+' · '+Math.round(amount/totalExpenses*100)+'%';meta.append(name,value);const track=document.createElement('div');track.className='category-track';const fill=document.createElement('div');fill.className='category-fill';fill.style.width=(amount/totalExpenses*100)+'%';track.appendChild(fill);row.append(meta,track);breakdown.appendChild(row)})}const year=new Date().getFullYear(),yt=data.transactions.filter(t=>t.currency===c&&new Date(t.date+'T12:00:00').getFullYear()===year),yi=yt.filter(t=>t.type==='income').reduce((a,t)=>a+t.amount,0),ye=yt.filter(t=>t.type==='expense').reduce((a,t)=>a+t.amount,0);$('yearIncome').textContent=money(yi,c);$('yearExpense').textContent=money(ye,c);$('yearMessage').textContent=yt.length?`En ${year}: ingresaste ${money(yi,c)} y gastaste ${money(ye,c)}. Balance: ${money(yi-ye,c)}.`:`Aquí aparecerá tu resumen de ${year} cuando registres movimientos.`}
+$('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='mi-dinero-respaldo.json';a.click();URL.revokeObjectURL(url);toast('Respaldo exportado')};
+
+function setActiveNav(which){
+  ['navHome','navHistory','navSettings'].forEach(id=>$(id).classList.toggle('active',id===which));
+}
+function showAppSection(which){
+  $('dashboard').classList.toggle('hidden',which!=='home');
+  $('historyScreen').classList.toggle('hidden',which!=='history');
+  $('settingsScreen').classList.toggle('hidden',which!=='settings');
+  $('bottomNav').classList.remove('hidden');
+  setActiveNav(which==='home'?'navHome':which==='history'?'navHistory':'navSettings');
+  if(which==='history')renderHistory();
+  if(which==='settings'){updateThemeStatus();updateLayoutStatus();populateProfile();$('factCategorySelect').value=localStorage.getItem('midinero_fact_category')||'random';$('accentColorSelect').value=localStorage.getItem('midinero_accent')||'purple';applyAccentColor($('accentColorSelect').value);updateFactCategoryStatus()}
+}
+$('navHome').onclick=()=>showAppSection('home');
+$('navHistory').onclick=()=>showAppSection('history');
+$('navSettings').onclick=()=>showAppSection('settings');
+$('historyBack').onclick=()=>showAppSection('home');
+$('settingsBack').onclick=()=>showAppSection('home');
+
+
+
+function renderHistory(){
+  const currency=$('historyCurrency').value,type=$('historyType').value,term=$('historySearch').value.trim().toLocaleLowerCase('es');
+  const all=[...data.transactions].filter(t=>(currency==='ALL'||t.currency===currency)&&(type==='ALL'||t.type===type)&&(`${t.description||''} ${t.category||''}`).toLocaleLowerCase('es').includes(term)).sort((a,b)=>b.date.localeCompare(a.date));
+  $('historyCount').textContent=all.length+' movimiento'+(all.length===1?'':'s');
+  const list=$('historyTransactions');list.innerHTML='';
+  if(!all.length){list.innerHTML='<div class="empty">No hay movimientos que coincidan con tu búsqueda.</div>';return}
+  let shownDate='';
+  all.forEach(t=>{
+    if(t.date!==shownDate){
+      shownDate=t.date;
+      const heading=document.createElement('div');heading.className='day-heading';
+      heading.textContent=new Date(t.date+'T12:00:00').toLocaleDateString('es-EC',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+      list.appendChild(heading);
+    }
+    const row=document.createElement('div');row.className='transaction';
+    const sign=t.type==='income'?'+':'−';
+    row.innerHTML=`<div class="ticon">${t.type==='income'?'↙':'↗'}</div><div class="tmain"><strong></strong><small></small></div><div class="tvalue ${t.type==='income'?'green':'red'}">${sign}${money(t.amount,t.currency)}</div><button class="iconbtn" type="button" aria-label="Eliminar movimiento" style="width:34px;height:34px;border-radius:12px">×</button>`;
+    row.querySelector('strong').textContent=t.description||t.category;
+    row.querySelector('small').textContent=(t.category||'Sin categoría')+' · '+(t.currency||'USD');
+    row.querySelector('button').onclick=()=>{
+      showConfirm({
+        title:'¿Eliminar este movimiento?',
+        message:'Este registro se quitará de tu historial. Esta acción no se puede deshacer.',
+        accept:'Eliminar',
+        onAccept:()=>{data.transactions=data.transactions.filter(x=>x.id!==t.id);save();render();renderHistory();toast('Movimiento eliminado')}
+      });
+    };
+    list.appendChild(row);
+  });
+}
+$('historyCurrency').onchange=renderHistory;
+$('historyType').onchange=renderHistory;
+$('historySearch').oninput=renderHistory;
+$('clearHistoryFilters').onclick=()=>{$('historyCurrency').value='ALL';$('historyType').value='ALL';$('historySearch').value='';renderHistory()};
+
+function exportBackup(){
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='mi-dinero-respaldo.json';a.click();URL.revokeObjectURL(url);toast('Respaldo exportado');
+}
+$('settingsExportBtn').onclick=exportBackup;
+$('settingsImportBtn').onclick=()=>{
+  if(data.user||data.transactions.length){toast('Esta instalación ya contiene datos. Exporta un respaldo antes de cambiar nada.');return}
+  $('backupImportFile').click();
+};
+$('backupImportFile').addEventListener('change',async e=>{
+  const file=e.target.files?.[0];if(!file)return;
+  try{
+    const parsed=JSON.parse(await file.text());
+    if(!parsed||typeof parsed!=='object'||!parsed.user||typeof parsed.user!=='object'||!Array.isArray(parsed.transactions))throw new Error('El archivo no parece ser un respaldo válido de Mi Dinero.');
+    if(!parsed.user.email||!parsed.user.passwordHash||!parsed.user.passwordSalt)throw new Error('El respaldo no contiene los datos de acceso necesarios.');
+    if(data.user||data.transactions.length)throw new Error('Esta instalación ya contiene datos. No se sobrescribió nada.');
+    const restored={user:parsed.user,transactions:parsed.transactions};
+    const valid=restored.transactions.every(t=>t&&typeof t==='object'&&Number.isFinite(Number(t.amount))&&Number(t.amount)>=0&&['income','expense'].includes(t.type));
+    if(!valid)throw new Error('El respaldo contiene movimientos con formato no válido. No se importó.');
+    data=restored;
+    if(!save()){data={user:null,transactions:[]};throw new Error('No hubo espacio para restaurar el respaldo.');}
+    renderAuthHeader();updateSimpleAuthState();switchAuth('login');$('emailInput').value=data.user.email||'';
+    toast('Respaldo restaurado correctamente 💜');
+  }catch(err){toast(err.message||'No se pudo leer el respaldo.')}
+  e.target.value='';
+});
+
+$('wipeDataBtn').onclick=()=>{
+  showConfirm({
+    title:'Borrar todos tus datos',
+    message:'Se eliminarán tu perfil y TODOS los movimientos guardados en este navegador. Exporta un respaldo antes si quieres conservar una copia.',
+    accept:'Continuar',
+    phrase:'BORRAR',
+    onAccept:()=>{
+      localStorage.removeItem(DB);
+      localStorage.removeItem('midinero_theme');
+      localStorage.removeItem('midinero_layout');
+      localStorage.removeItem('midinero_fact_category');
+      data={user:null,transactions:[]};
+      hideAllMain();
+      $('auth').classList.remove('hidden');
+      $('emailInput').value='';$('passInput').value='';$('nameInput').value='';
+      setTheme();applyLayout();switchAuth('register');
+      toast('Datos locales borrados de este navegador');
+    }
+  });
+};
+
+// Convierte los selectores del sistema en menús Liquid Glass propios.
+function enhanceGlassSelect(select){
+ if(select.dataset.glassReady)return;select.dataset.glassReady='1';
+ const wrap=document.createElement('div');wrap.className='glass-select';
+ select.parentNode.insertBefore(wrap,select);wrap.appendChild(select);select.classList.add('glass-select-native');
+ const trigger=document.createElement('button');trigger.type='button';trigger.className='glass-select-trigger';trigger.setAttribute('aria-haspopup','listbox');trigger.setAttribute('aria-expanded','false');
+ const label=document.createElement('span');trigger.appendChild(label);
+ const menu=document.createElement('div');menu.className='glass-select-menu';menu.setAttribute('role','listbox');wrap.appendChild(trigger);wrap.appendChild(menu);
+ function paint(){label.textContent=select.options[select.selectedIndex]?.textContent||'Seleccionar';menu.innerHTML='';[...select.options].forEach((opt,i)=>{const item=document.createElement('button');item.type='button';item.className='glass-option'+(opt.value===select.value?' selected':'');item.textContent=opt.textContent;item.setAttribute('role','option');item.setAttribute('aria-selected',String(opt.value===select.value));item.onclick=()=>{select.value=opt.value;select.dispatchEvent(new Event('change',{bubbles:true}));paint();closeAll()};menu.appendChild(item)})}
+ function closeAll(){document.querySelectorAll('.glass-select.open').forEach(w=>{w.classList.remove('open');w.querySelector('.glass-select-trigger')?.setAttribute('aria-expanded','false')})}
+ trigger.onclick=()=>{const wasOpen=wrap.classList.contains('open');closeAll();if(!wasOpen){wrap.classList.add('open');trigger.setAttribute('aria-expanded','true')}};
+ select.addEventListener('change',paint);document.addEventListener('click',e=>{if(!wrap.contains(e.target)) {wrap.classList.remove('open');trigger.setAttribute('aria-expanded','false')}});
+ paint();
+}
+document.querySelectorAll('select').forEach(enhanceGlassSelect);
+
+// Ventana funcional de términos desde el registro y desde Ajustes.
+function openTermsModal(){
+  const source=$('termsDetails')?.querySelector('details > div');
+  $('termsModalContent').innerHTML=source?source.innerHTML:'<p>Los términos no están disponibles en este momento.</p>';
+  $('termsModalBack').classList.remove('hidden');
+}
+function closeTermsModal(){$('termsModalBack').classList.add('hidden')}
+document.querySelector('#termsAcceptRow a')?.addEventListener('click',e=>{e.preventDefault();openTermsModal()});
+$('closeTermsModal').onclick=closeTermsModal;
+$('acceptTermsView').onclick=closeTermsModal;
+$('termsModalBack').addEventListener('click',e=>{if(e.target===$('termsModalBack'))closeTermsModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeTermsModal()});
+
+if(data.user){switchAuth('login');$('emailInput').value=data.user.email||'';}else{switchAuth('register');}
+renderAuthHeader();updateSimpleAuthState();updateLayoutStatus();updateThemeStatus();
+
+// Registro PWA: disponible únicamente en contexto seguro (HTTPS o localhost).
+if('serviceWorker' in navigator && window.isSecureContext){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('./service-worker.js').catch(()=>{
+      // La app sigue funcionando aunque el registro offline no esté disponible.
+    });
+  });
+}
+</script>
+</body>
+</html>
